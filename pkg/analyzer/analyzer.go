@@ -2,193 +2,194 @@ package analyzer
 
 import (
     "context"
-    "flag"
     "fmt"
-    "path/filepath"
     "strings"
     "time"
-
+    
     "github.com/briandowns/spinner"
     "github.com/fatih/color"
-    rbacv1 "k8s.io/api/rbac/v1"
+    "k8s.io/api/rbac/v1"
     metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
     "k8s.io/client-go/kubernetes"
-    "k8s.io/client-go/tools/clientcmd"
-    "k8s.io/client-go/util/homedir"
-
+    securityclient "github.com/openshift/client-go/security/clientset/versioned"
     "KPatrol/pkg/config"
 )
 
-func AnalyzeClusterPermissions(clientset *kubernetes.Clientset, cfg *config.Config) {
-    s := spinner.New(spinner.CharSets[9], 100*time.Millisecond)
+// Define colors for better readability
+var (
+    titleColor = color.New(color.FgCyan, color.Bold)
+    headerColor = color.New(color.FgYellow, color.Bold)
+    warningColor = color.New(color.FgRed, color.Bold)
+    infoColor = color.New(color.FgWhite)
+    separatorColor = color.New(color.FgBlue)
+)
 
-    for _, perm := range cfg.SensitivePermissions {
-        s.Suffix = fmt.Sprintf(" Analyzing Rule: %s", perm.Name)
-        s.Start()
-
-        roleBindings, _ := clientset.RbacV1().RoleBindings("").List(context.TODO(), metav1.ListOptions{})
-        clusterRoleBindings, _ := clientset.RbacV1().ClusterRoleBindings().List(context.TODO(), metav1.ListOptions{})
-
-        data := [][]string{}
-        processRoleBindings(roleBindings.Items, clientset, cfg, &data, perm)
-        processClusterRoleBindings(clusterRoleBindings.Items, clientset, cfg, &data, perm)
-
-        s.Stop()
-
-        if len(data) > 0 {
-            printRuleOutput(perm.Name, perm.Impact, data, clientset)
-        } else {
-            printNoSensitivePermissionsFound(perm.Name)
-        }
-    }
+type Finding struct {
+    SubjectType string
+    Name        string
+    Namespace   string
+    Resources   []string
+    Verbs       []string
+    Impact      string
+    RuleType    string // "RoleBinding" or "ClusterRoleBinding"
 }
 
-
-func processRoleBindings(bindings []rbacv1.RoleBinding, clientset *kubernetes.Clientset, cfg *config.Config, data *[][]string, perm config.PermissionRule) {
-    for _, binding := range bindings {
-        rules := getRulesFromRole(binding.RoleRef.Name, binding.Namespace, clientset, true)
-        processData(binding.Subjects, rules, binding.Namespace, cfg, data, false, perm)
-    }
-}
-
-
-func processClusterRoleBindings(bindings []rbacv1.ClusterRoleBinding, clientset *kubernetes.Clientset, cfg *config.Config, data *[][]string, perm config.PermissionRule) {
-    for _, binding := range bindings {
-        rules := getRulesFromRole(binding.RoleRef.Name, "", clientset, false)
-        processData(binding.Subjects, rules, "", cfg, data, true, perm)
-    }
-}
-
-
-func processData(subjects []rbacv1.Subject, rules []rbacv1.PolicyRule, namespace string, cfg *config.Config, data *[][]string, clusterWide bool, perm config.PermissionRule) {
-    for _, subject := range subjects {
-        for _, rule := range rules {
-            if isSensitive(rule, perm) && !isException(subject, namespace, rule, cfg) {
-                resources := fmt.Sprintf("%s - %s", strings.Join(rule.Resources, ", "), strings.Join(rule.Verbs, ", "))
-                namespaceAccess := namespace
-                if clusterWide {
-                    namespaceAccess = "*"
-                }
-                *data = append(*data, []string{subject.Kind, subject.Name, perm.Name, namespaceAccess, perm.Impact, resources})
-            }
-        }
-    }
-}
-
-
-func printRuleOutput(ruleName, impact string, data [][]string, clientset *kubernetes.Clientset) {
-    green := color.New(color.FgGreen).SprintFunc()
-    red := color.New(color.FgRed).SprintFunc()
-    yellow := color.New(color.FgYellow).SprintFunc()
-    blue := color.New(color.FgBlue).SprintFunc()
-
-    fmt.Println(green(fmt.Sprintf("Enumerating Rule: %s", ruleName)))
-    fmt.Println(yellow(fmt.Sprintf("Impact: %s", impact)))
-    fmt.Println("Found Users/Service Accounts:")
-
-    found := false
-    for _, v := range data {
-        kind := v[0]
-        name := v[1]
-        namespaceAccess := v[3]
-        permissions := v[5]
-
-        fmt.Print(red(fmt.Sprintf("  - %s: %s", kind, name)))
-        if kind == "ServiceAccount" {
-            var podNames string
-            if namespaceAccess == "*" {
-                podNames = getServiceAccountPodsAllNamespaces(clientset, name)
-            } else {
-                podNames = getServiceAccountPods(clientset, name, namespaceAccess)
-            }
-
-            if len(podNames) > 0 {
-                fmt.Println(blue(fmt.Sprintf(" (mounted in pods: %s)", podNames)))
-            } else {
-                fmt.Println()
-            }
-        } else {
-            fmt.Println()
-        }
-        fmt.Println(fmt.Sprintf("    Permissions: %s", permissions))
-        fmt.Println(fmt.Sprintf("    Namespace Access: %s", namespaceAccess))
-        found = true
-    }
-
-    if !found {
-        fmt.Println(red("  No sensitive permissions found for this rule."))
-    }
-    fmt.Println(green("---"))
-}
-
-
-func printNoSensitivePermissionsFound(ruleName string) {
-    green := color.New(color.FgGreen).SprintFunc()
-    red := color.New(color.FgRed).SprintFunc()
-
-    fmt.Println(green(fmt.Sprintf("Enumerating Rule: %s", ruleName)))
-    fmt.Println(red("  No sensitive permissions found for this rule."))
-    fmt.Println(green("---"))
-}
-
-
-func getRulesFromRole(roleName, namespace string, clientset *kubernetes.Clientset, isRole bool) []rbacv1.PolicyRule {
-    var rules []rbacv1.PolicyRule
-    if isRole {
-        role, err := clientset.RbacV1().Roles(namespace).Get(context.TODO(), roleName, metav1.GetOptions{})
-        if err == nil {
-            rules = role.Rules
-        }
-    } else {
-        clusterRole, err := clientset.RbacV1().ClusterRoles().Get(context.TODO(), roleName, metav1.GetOptions{})
-        if err == nil {
-            rules = clusterRole.Rules
-        }
-    }
-    return rules
-}
-
-func isSensitive(rule rbacv1.PolicyRule, perm config.PermissionRule) bool {
-    apiGroups := append(perm.ApiGroups, 
-        "authorization.openshift.io",
-        "user.openshift.io",
-        "project.openshift.io",
-        "oauth.openshift.io",
-        "security.openshift.io")
+func AnalyzeClusterPermissions(k8sClient *kubernetes.Clientset, ocpClient *securityclient.Clientset, cfg *config.Config) {
+    findings := make([]Finding, 0)
     
-    apiGroupMatch := len(perm.ApiGroups) == 0 || intersects(apiGroups, rule.APIGroups)
-    for _, verb := range rule.Verbs {
-        for _, pVerb := range perm.Verbs {
-            if verb == pVerb && apiGroupMatch {
-                for _, resource := range rule.Resources {
-                    if contains(perm.Resources, resource) || perm.Resources[0] == "*" {
-                        return true
+    s := spinner.New(spinner.CharSets[9], 100*time.Millisecond)
+    s.Prefix = "Analyzing cluster permissions "
+    s.Start()
+
+    // Process OpenShift specific resources
+    if ocpClient != nil {
+        sccs, err := ocpClient.SecurityV1().SecurityContextConstraints().List(context.TODO(), metav1.ListOptions{})
+        if err != nil {
+            infoColor.Printf("\nInfo: OpenShift SecurityContextConstraints not available: %v\n", err)
+        } else {
+            for _, scc := range sccs.Items {
+                infoColor.Printf("Found SCC: %s\n", scc.Name)
+            }
+        }
+    }
+
+    // Collect findings from role bindings
+    rbFindings := processRoleBindings(k8sClient, cfg)
+    findings = append(findings, rbFindings...)
+
+    // Collect findings from cluster role bindings
+    crbFindings := processClusterRoleBindings(k8sClient, cfg)
+    findings = append(findings, crbFindings...)
+
+    s.Stop()
+
+    // Print summary
+    printSummary(findings)
+}
+
+func processRoleBindings(client *kubernetes.Clientset, cfg *config.Config) []Finding {
+    findings := make([]Finding, 0)
+    roleBindings, err := client.RbacV1().RoleBindings("").List(context.TODO(), metav1.ListOptions{})
+    if err != nil {
+        fmt.Printf("Error getting role bindings: %v\n", err)
+        return findings
+    }
+
+    for _, binding := range roleBindings.Items {
+        role, err := client.RbacV1().Roles(binding.Namespace).Get(context.TODO(), binding.RoleRef.Name, metav1.GetOptions{})
+        if err != nil {
+            continue
+        }
+
+        for _, rule := range role.Rules {
+            for _, perm := range cfg.SensitivePermissions {
+                if isSensitive(rule, perm) {
+                    for _, subject := range binding.Subjects {
+                        if !isException(subject, binding.Namespace, rule, cfg) {
+                            findings = append(findings, Finding{
+                                SubjectType: subject.Kind,
+                                Name:       subject.Name,
+                                Namespace:  binding.Namespace,
+                                Resources:  rule.Resources,
+                                Verbs:      rule.Verbs,
+                                Impact:     perm.Impact,
+                                RuleType:   "RoleBinding",
+                            })
+                        }
                     }
                 }
             }
         }
     }
-    return false
+    return findings
 }
 
+func processClusterRoleBindings(client *kubernetes.Clientset, cfg *config.Config) []Finding {
+    findings := make([]Finding, 0)
+    clusterRoleBindings, err := client.RbacV1().ClusterRoleBindings().List(context.TODO(), metav1.ListOptions{})
+    if err != nil {
+        fmt.Printf("Error getting cluster role bindings: %v\n", err)
+        return findings
+    }
 
-func isException(subject rbacv1.Subject, namespace string, rule rbacv1.PolicyRule, cfg *config.Config) bool {
-    for _, perm := range cfg.SensitivePermissions {
-        if subject.Kind == "Group" && contains(perm.Exceptions.Groups, subject.Name) {
-            return true
+    for _, binding := range clusterRoleBindings.Items {
+        clusterRole, err := client.RbacV1().ClusterRoles().Get(context.TODO(), binding.RoleRef.Name, metav1.GetOptions{})
+        if err != nil {
+            continue
         }
-        
-        if subject.Kind == "ServiceAccount" {
-            saName := subject.Name
-            systemSAName := fmt.Sprintf("system:serviceaccount:%s:%s", namespace, subject.Name)
-            if contains(perm.Exceptions.ServiceAccounts, saName) ||
-               contains(perm.Exceptions.ServiceAccounts, systemSAName) ||
-               contains(perm.Exceptions.SystemAccounts, systemSAName) {
-                return true
+
+        for _, rule := range clusterRole.Rules {
+            for _, perm := range cfg.SensitivePermissions {
+                if isSensitive(rule, perm) {
+                    for _, subject := range binding.Subjects {
+                        if !isException(subject, "", rule, cfg) {
+                            findings = append(findings, Finding{
+                                SubjectType: subject.Kind,
+                                Name:       subject.Name,
+                                Namespace:  "*",
+                                Resources:  rule.Resources,
+                                Verbs:      rule.Verbs,
+                                Impact:     perm.Impact,
+                                RuleType:   "ClusterRoleBinding",
+                            })
+                        }
+                    }
+                }
             }
         }
+    }
+    return findings
+}
 
+func printSummary(findings []Finding) {
+    titleColor.Println("\n=== KPatrol Security Analysis Report ===\n")
+    
+    // Group findings by subject type
+    groupedFindings := make(map[string][]Finding)
+    for _, f := range findings {
+        groupedFindings[f.SubjectType] = append(groupedFindings[f.SubjectType], f)
+    }
+
+    // Print statistics
+    headerColor.Printf("Total Findings: %d\n", len(findings))
+    headerColor.Printf("Unique Subject Types: %d\n\n", len(groupedFindings))
+
+    // Print detailed findings by subject type
+    for subjectType, typeFindings := range groupedFindings {
+        titleColor.Printf("\n=== %s Permissions ===\n", subjectType)
+        
+        for _, f := range typeFindings {
+            separatorColor.Println("\n" + strings.Repeat("-", 80))
+            
+            infoColor.Printf("Name: %s\n", f.Name)
+            infoColor.Printf("Namespace: %s\n", f.Namespace)
+            infoColor.Printf("Rule Type: %s\n", f.RuleType)
+            infoColor.Printf("Resources: %v\n", f.Resources)
+            infoColor.Printf("Permissions: %v\n", f.Verbs)
+            warningColor.Printf("Impact: %s\n", f.Impact)
+        }
+    }
+
+    // Print recommendations
+    titleColor.Println("\n=== Recommendations ===")
+    infoColor.Println("1. Review all cluster-wide permissions (*)")
+    infoColor.Println("2. Implement least-privilege access")
+    infoColor.Println("3. Regular audit of service account permissions")
+    infoColor.Println("4. Use RBAC best practices")
+}
+
+func isSensitive(rule v1.PolicyRule, perm config.PermissionRule) bool {
+    resourceMatch := len(perm.Resources) == 0 || intersects(perm.Resources, rule.Resources)
+    verbMatch := len(perm.Verbs) == 0 || intersects(perm.Verbs, rule.Verbs)
+    apiGroupMatch := len(perm.ApiGroups) == 0 || intersects(perm.ApiGroups, rule.APIGroups)
+    
+    return resourceMatch && verbMatch && apiGroupMatch
+}
+
+func isException(subject v1.Subject, namespace string, rule v1.PolicyRule, cfg *config.Config) bool {
+    for _, perm := range cfg.SensitivePermissions {
         if contains(perm.Exceptions.Users, subject.Name) ||
+           contains(perm.Exceptions.ServiceAccounts, subject.Name) ||
            contains(perm.Exceptions.Namespaces, namespace) ||
            intersects(perm.Exceptions.Resources, rule.Resources) ||
            intersects(perm.Exceptions.Actions, rule.Verbs) {
@@ -198,105 +199,23 @@ func isException(subject rbacv1.Subject, namespace string, rule rbacv1.PolicyRul
     return false
 }
 
-
-func getServiceAccountPodsAllNamespaces(clientset *kubernetes.Clientset, saName string) string {
-    namespaces, err := clientset.CoreV1().Namespaces().List(context.TODO(), metav1.ListOptions{})
-    if err != nil {
-        return ""
-    }
-
-    var allPodNames []string
-    for _, ns := range namespaces.Items {
-        podNames := getServiceAccountPods(clientset, saName, ns.Name)
-        if len(podNames) > 0 {
-            allPodNames = append(allPodNames, fmt.Sprintf("%s: %s", ns.Name, podNames))
-        }
-    }
-    return strings.Join(allPodNames, "; ")
-}
-
-
-func getServiceAccountPods(clientset *kubernetes.Clientset, saName, namespace string) string {
-    pods, err := clientset.CoreV1().Pods(namespace).List(context.TODO(), metav1.ListOptions{})
-    if err != nil {
-        return ""
-    }
-
-    var podNames []string
-    for _, pod := range pods.Items {
-        if pod.Spec.ServiceAccountName == saName {
-            podNames = append(podNames, pod.Name)
-        }
-    }
-    return strings.Join(podNames, ", ")
-}
-
-func contains(slice []string, item string) bool {
-    for _, s := range slice {
-        if s == item {
+func contains(slice []string, s string) bool {
+    for _, item := range slice {
+        if strings.EqualFold(item, s) {
             return true
         }
     }
     return false
 }
-
 
 func intersects(slice1, slice2 []string) bool {
-    set := make(map[string]struct{})
-    for _, item := range slice1 {
-        set[item] = struct{}{}
-    }
-    for _, item := range slice2 {
-        if _, found := set[item]; found {
-            return true
+    for _, s1 := range slice1 {
+        for _, s2 := range slice2 {
+            if strings.EqualFold(s1, s2) {
+                return true
+            }
         }
     }
     return false
-}
-
-
-func GetClientSet() (*kubernetes.Clientset, error) {
-    var kubeconfig string
-    if home := homedir.HomeDir(); home != "" {
-        kubeconfig = filepath.Join(home, ".kube", "config")
-    } else {
-        kubeconfig = ""
-    }
-
-    config, err := clientcmd.BuildConfigFromFlags("", kubeconfig)
-    if err != nil {
-        return nil, err
-    }
-
-    clientset, err := kubernetes.NewForConfig(config)
-    if err != nil {
-        return nil, err
-    }
-
-    return clientset, nil
-}
-
-
-func main() {
-    configPath := flag.String("config", "", "path to the config file")
-    flag.Parse()
-    if *configPath == "" {
-        fmt.Println("Please specify the config file path using the -config flag.")
-        return
-    }
-
-    cfg, err := config.LoadConfig(*configPath)
-    if err != nil {
-        fmt.Printf("Error loading configuration: %v\n", err)
-        return
-    }
-
-    clientset, err := GetClientSet()
-    if err != nil {
-        fmt.Printf("Error creating Kubernetes client: %v\n", err)
-        return
-    }
-
-    AnalyzeClusterPermissions(clientset, cfg)
 }
 

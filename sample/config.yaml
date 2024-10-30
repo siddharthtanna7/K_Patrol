@@ -38,40 +38,106 @@ sensitivePermissions:
       serviceAccounts: ["kube-node-lease:default"]
 
   - name: "OpenShift User Management"
-    resources: ["users", "groups", "identities"]
-    verbs: ["create", "delete", "update"]
-    impact: "Allows management of OpenShift users and groups"
+    resources: ["users", "groups", "identities", "useridentitymappings"]
+    verbs: ["create", "delete", "update", "impersonate"]
+    impact: "Allows management and impersonation of OpenShift users and groups"
     apiGroups: ["user.openshift.io"]
     exceptions:
       users: ["system:admin"]
       groups: ["system:cluster-admins"]
       systemAccounts: ["system:serviceaccount:openshift-authentication:oauth-openshift"]
+      namespaces: []
+      resources: []
+      actions: []
+
+  - name: "OpenShift OAuth Management"
+    resources: ["oauthclients", "oauthaccesstokens", "oauthauthorizetokens"]
+    verbs: ["create", "delete", "update", "get", "list"]
+    impact: "Allows manipulation of OAuth configurations and tokens"
+    apiGroups: ["oauth.openshift.io"]
+    exceptions:
+      users: []
+      groups: []
+      systemAccounts: ["system:serviceaccount:openshift-authentication-operator:authentication-operator"]
+      namespaces: []
+      resources: []
+      actions: []
 
   - name: "OpenShift Project Management"
-    resources: ["projects"]
+    resources: ["projects", "projectrequests"]
     verbs: ["create", "delete", "update"]
-    impact: "Allows management of OpenShift projects"
+    impact: "Allows management of OpenShift projects/namespaces"
     apiGroups: ["project.openshift.io"]
     exceptions:
-      serviceAccounts: ["default:project-controller"]
-      systemAccounts: ["system:serviceaccount:openshift-infra:namespace-controller"]
+      users: []
+      groups: []
+      serviceAccounts: ["system:serviceaccount:openshift-infra:project-controller"]
+      namespaces: []
+      resources: []
+      actions: []
 
-
-    resources: ["users", "groups", "identities"]
-    verbs: ["create", "delete", "update"]
-    impact: "Allows management of OpenShift users and groups"
-    apiGroups: ["user.openshift.io"]
+  - name: "Security Context Constraints"
+    resources: ["securitycontextconstraints"]
+    verbs: ["create", "delete", "update", "use"]
+    impact: "Allows modification of security policies and pod privileges"
+    apiGroups: ["security.openshift.io"]
     exceptions:
       users: ["system:admin"]
-      groups: ["system:cluster-admins"]
-      systemAccounts: ["system:serviceaccount:openshift-authentication:oauth-openshift"]
+      groups: []
+      systemAccounts: ["system:serviceaccount:openshift-infra:scc-controller"]
+      namespaces: []
+      resources: []
+      actions: []
 
-  - name: "OpenShift Project Management"
-    resources: ["projects"]
-    verbs: ["create", "delete", "update"]
-    impact: "Allows management of OpenShift projects"
-    apiGroups: ["project.openshift.io"]
+  - name: "Multus Network Management"
+    resources: ["network-attachment-definitions", "nadtemplates"]
+    verbs: ["create", "delete", "update", "patch"]
+    impact: "Allows modification of additional network attachments"
+    apiGroups: ["k8s.cni.cncf.io", "multus.openshift.io"]
     exceptions:
-      serviceAccounts: ["default:project-controller"]
-      systemAccounts: ["system:serviceaccount:openshift-infra:namespace-controller"]
+      users: []
+      groups: []
+      systemAccounts: ["system:serviceaccount:openshift-multus:multus"]
+      namespaces: []
+      resources: []
+      actions: []
+
+  - name: "NMState Operator Access"
+    resources: ["nmstates", "nodenetworkconfigurationpolicies", "nodenetworkconfigurationenactments"]
+    verbs: ["create", "delete", "update", "patch"]
+    impact: "Allows modification of node network configurations"
+    apiGroups: ["nmstate.io"]
+    exceptions:
+      users: []
+      groups: []
+      systemAccounts: ["system:serviceaccount:openshift-nmstate:nmstate-handler"]
+      namespaces: []
+      resources: []
+      actions: []
+
+  - name: "KubeVirt VM Management"
+    resources: ["virtualmachines", "virtualmachineinstances", "virtualmachineinstancemigrations"]
+    verbs: ["create", "delete", "update", "patch", "start", "stop", "restart"]
+    impact: "Allows management of virtual machines"
+    apiGroups: ["kubevirt.io"]
+    exceptions:
+      users: []
+      groups: []
+      systemAccounts: ["system:serviceaccount:openshift-cnv:kubevirt-operator"]
+      namespaces: []
+      resources: []
+      actions: []
+
+  - name: "KubeVirt Storage Management"
+    resources: ["virtualmachinedisks", "virtualmachineimages", "virtualmachinesnapshots"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows management of VM storage resources"
+    apiGroups: ["cdi.kubevirt.io", "snapshot.kubevirt.io"]
+    exceptions:
+      users: []
+      groups: []
+      systemAccounts: ["system:serviceaccount:openshift-cnv:cdi-operator"]
+      namespaces: []
+      resources: []
+      actions: []
 

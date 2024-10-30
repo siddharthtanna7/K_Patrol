@@ -1,39 +1,36 @@
 package main
 
 import (
-    "flag"
-    "fmt"
-    "KPatrol/pkg/config"
-    "KPatrol/pkg/client"
-    "KPatrol/pkg/analyzer"
+	"fmt"
+	"log"
+	"os"
+
+	"KPatrol/pkg/analyzer"
+	"KPatrol/pkg/client"
+	"KPatrol/pkg/config"
 )
 
 func main() {
-    // Define a string flag with a default value and a short description.
-    configPath := flag.String("config", "", "path to the config file")
-    flag.Parse()
+	// Get config file path from command line arguments
+	if len(os.Args) != 2 {
+		fmt.Println("Usage: kpatrol <config-file>")
+		os.Exit(1)
+	}
+	configFile := os.Args[1]
 
-    // Check if the config path was provided.
-    if *configPath == "" {
-        fmt.Println("Please specify the config file path using the -config flag.")
-        return
-    }
+	// Load configuration
+	cfg, err := config.LoadConfig(configFile)
+	if err != nil {
+		log.Fatalf("Error loading config: %v", err)
+	}
 
-    // Load configuration.
-    cfg, err := config.LoadConfig(*configPath)
-    if err != nil {
-        fmt.Printf("Error loading configuration: %v\n", err)
-        return
-    }
+	// Setup the Kubernetes and OpenShift clients
+	k8sClient, ocpClient, err := client.GetClientset()
+	if err != nil {
+		log.Fatalf("Error setting up clients: %v", err)
+	}
 
-    // Setup the Kubernetes client.
-    clientset, err := client.GetClientset()
-    if err != nil {
-        fmt.Printf("Error setting up Kubernetes client: %v\n", err)
-        return
-    }
-
-    // Analyze the permissions.
-    analyzer.AnalyzeClusterPermissions(clientset, cfg)
+	// For now, only pass the k8s client
+	analyzer.AnalyzeClusterPermissions(k8sClient, ocpClient, cfg)
 }
 

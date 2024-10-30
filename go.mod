@@ -5,6 +5,8 @@ go 1.23.1
 require (
 	github.com/briandowns/spinner v1.23.1
 	github.com/fatih/color v1.18.0
+	github.com/openshift/api v0.0.0-20241024191314-684b2b1679ba
+	github.com/openshift/client-go v0.0.0-20241001162912-da6d55e4611f
 	github.com/spf13/viper v1.19.0
 	k8s.io/api v0.31.2
 	k8s.io/apimachinery v0.31.2
