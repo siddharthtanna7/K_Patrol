@@ -1,0 +1,173 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "shaikh Khalid",
+            "groups": null,
+            "identities": [
+                "ldap:NTA4NjBLaGFsaWQ"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-22T07:53:23Z",
+                "name": "50860Khalid",
+                "resourceVersion": "259269130",
+                "uid": "e6f66975-bb72-471c-a6b7-d2675cc5545c"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Mohamad Chaaban",
+            "groups": null,
+            "identities": [
+                "ldap:Q2hhYWJhbk0"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-10T05:16:37Z",
+                "name": "ChaabanM",
+                "resourceVersion": "207492012",
+                "uid": "e99e1209-c4af-41f2-a14e-d20b6e6b439c"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "45886 Dalvi",
+            "groups": null,
+            "identities": [
+                "ldap:RGFsdmk0NTg4Ng"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-10T05:52:02Z",
+                "name": "Dalvi45886",
+                "resourceVersion": "207593115",
+                "uid": "d25f2c5e-c488-4a0a-876d-a837e780ee6b"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Rahul Raj",
+            "groups": null,
+            "identities": [
+                "ldap:UmFqUg"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-09-30T11:05:58Z",
+                "name": "RajR",
+                "resourceVersion": "173695375",
+                "uid": "f8dc3a49-887b-43f5-b29d-78f940a95e1b"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Moiz Randhikpurwala",
+            "groups": null,
+            "identities": [
+                "ldap:UmFuZGhpa3B1cndhbGFN"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-09T12:29:11Z",
+                "name": "RandhikpurwalaM",
+                "resourceVersion": "204790400",
+                "uid": "c5ec91ca-095c-4350-9d14-e04b5046fe5d"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Venkata Siva Satya Pavan Ravi Teja",
+            "groups": null,
+            "identities": [
+                "ldap:UmF2aVRlamFW"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-09T12:32:48Z",
+                "name": "RaviTejaV",
+                "resourceVersion": "204800305",
+                "uid": "fb70c9fb-4948-4003-9484-c79bc9ddffad"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Puneet Sharma",
+            "groups": null,
+            "identities": [
+                "ldap:U2hhcm1hUFU"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-04T11:06:20Z",
+                "name": "SharmaPU",
+                "resourceVersion": "186495916",
+                "uid": "049bd126-0a8d-4d56-b08e-36f56802afc0"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Vrajesh Harshad Sheth",
+            "groups": null,
+            "identities": [
+                "ldap:U2hldGhW"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-18T12:47:48Z",
+                "name": "ShethV",
+                "resourceVersion": "239988458",
+                "uid": "0c3c94c6-e30e-4f03-9453-d2b7ff63c9f3"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Argocd7003",
+            "groups": null,
+            "identities": [
+                "ldap:YXJnb2NkNzAwMDM"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-07-17T07:27:57Z",
+                "name": "argocd70003",
+                "resourceVersion": "9015032",
+                "uid": "7cf8cde1-1d66-416e-9582-5152c23d71df"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "fullName": "Mohammed Ibrahim",
+            "groups": null,
+            "identities": [
+                "ldap:bW9oYW1tZWRp"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-10-11T12:12:42Z",
+                "name": "mohammedi",
+                "resourceVersion": "212550472",
+                "uid": "da1ce64d-a85a-4243-bc5d-fcdf18835506"
+            }
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "groups": null,
+            "identities": [
+                "htpasswd_provider:oprroot"
+            ],
+            "kind": "User",
+            "metadata": {
+                "creationTimestamp": "2024-07-11T06:30:58Z",
+                "name": "oprroot",
+                "resourceVersion": "165091",
+                "uid": "3d8ab76e-8dd2-4be5-b0bf-129034b431d9"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

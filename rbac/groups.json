@@ -1,0 +1,131 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "kind": "Group",
+            "metadata": {
+                "annotations": {
+                    "openshift.io/ldap.sync-time": "2024-10-30T08:00:01Z",
+                    "openshift.io/ldap.uid": "CN=LGRP-OCP-ADMINS,OU=Groups,OU=All EmiratesNBD,OU=All Users,DC=UAT,DC=EMIRATESNBD,DC=COM",
+                    "openshift.io/ldap.url": "10.119.0.24:389"
+                },
+                "creationTimestamp": "2024-08-12T15:45:01Z",
+                "labels": {
+                    "openshift.io/ldap.host": "10.119.0.24"
+                },
+                "name": "LGRP-OCP-ADMINS",
+                "resourceVersion": "301120284",
+                "uid": "09e18ca6-fac5-43c6-9e95-1e0de434a193"
+            },
+            "users": [
+                "UmarkarthaJ",
+                "ArunH",
+                "RaviTejaV",
+                "NiyazSAAD",
+                "ShethV",
+                "ShahatA",
+                "KottapalliR",
+                "RandhikpurwalaM"
+            ]
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "kind": "Group",
+            "metadata": {
+                "annotations": {
+                    "openshift.io/ldap.sync-time": "2024-10-30T08:00:01Z",
+                    "openshift.io/ldap.uid": "CN=LGRP-OCP-DEVOPS,OU=Groups,OU=All EmiratesNBD,OU=All Users,DC=UAT,DC=EMIRATESNBD,DC=COM",
+                    "openshift.io/ldap.url": "10.119.0.24:389"
+                },
+                "creationTimestamp": "2024-08-12T15:45:01Z",
+                "labels": {
+                    "openshift.io/ldap.host": "10.119.0.24"
+                },
+                "name": "LGRP-OCP-DEVOPS",
+                "resourceVersion": "301120285",
+                "uid": "d1ec1f9a-1a6d-40e5-ab5f-d86dcf4cced6"
+            },
+            "users": [
+                "SinghIND",
+                "RajR",
+                "alp1205",
+                "PanchalR"
+            ]
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "kind": "Group",
+            "metadata": {
+                "annotations": {
+                    "openshift.io/ldap.sync-time": "2024-10-30T08:00:01Z",
+                    "openshift.io/ldap.uid": "CN=LGRP-OCP-PAAS-ADMINS,OU=Groups,OU=All EmiratesNBD,OU=All Users,DC=UAT,DC=EMIRATESNBD,DC=COM",
+                    "openshift.io/ldap.url": "10.119.0.24:389"
+                },
+                "creationTimestamp": "2024-08-12T15:45:01Z",
+                "labels": {
+                    "openshift.io/ldap.host": "10.119.0.24"
+                },
+                "name": "LGRP-OCP-PAAS-ADMINS",
+                "resourceVersion": "301120287",
+                "uid": "5143154f-1eb1-4caa-b033-a79d00afc5d2"
+            },
+            "users": [
+                "SinghIND",
+                "KattojuA",
+                "RajR",
+                "SharmaPU",
+                "alp1205",
+                "PanchalR"
+            ]
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "kind": "Group",
+            "metadata": {
+                "annotations": {
+                    "openshift.io/ldap.sync-time": "2024-10-30T08:00:00Z",
+                    "openshift.io/ldap.uid": "CN=LGRP-OCP-USERS,OU=Groups,OU=All EmiratesNBD,OU=All Users,DC=UAT,DC=EMIRATESNBD,DC=COM",
+                    "openshift.io/ldap.url": "10.119.0.24:389"
+                },
+                "creationTimestamp": "2024-08-12T15:45:01Z",
+                "labels": {
+                    "openshift.io/ldap.host": "10.119.0.24"
+                },
+                "name": "LGRP-OCP-USERS",
+                "resourceVersion": "301120283",
+                "uid": "366ab086-0f9c-49ec-865f-f41507458d4f"
+            },
+            "users": null
+        },
+        {
+            "apiVersion": "user.openshift.io/v1",
+            "kind": "Group",
+            "metadata": {
+                "annotations": {
+                    "openshift.io/ldap.sync-time": "2024-10-30T08:00:01Z",
+                    "openshift.io/ldap.uid": "CN=LGRP-OCP-VIRT-RO,OU=Groups,OU=All EmiratesNBD,OU=All Users,DC=UAT,DC=EMIRATESNBD,DC=COM",
+                    "openshift.io/ldap.url": "10.119.0.24:389"
+                },
+                "creationTimestamp": "2024-10-01T09:45:01Z",
+                "labels": {
+                    "openshift.io/ldap.host": "10.119.0.24"
+                },
+                "name": "LGRP-OCP-VIRT-RO",
+                "resourceVersion": "301120286",
+                "uid": "35a5e3e8-10fd-403e-8f2b-66821702955f"
+            },
+            "users": [
+                "mohammedi",
+                "Dalvi45886",
+                "50860Khalid",
+                "SinghPRA",
+                "ChaabanM"
+            ]
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}
