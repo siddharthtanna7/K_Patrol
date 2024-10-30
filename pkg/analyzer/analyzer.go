@@ -149,7 +149,14 @@ func getRulesFromRole(roleName, namespace string, clientset *kubernetes.Clientse
 }
 
 func isSensitive(rule rbacv1.PolicyRule, perm config.PermissionRule) bool {
-    apiGroupMatch := len(perm.ApiGroups) == 0 || intersects(perm.ApiGroups, rule.APIGroups)
+    apiGroups := append(perm.ApiGroups, 
+        "authorization.openshift.io",
+        "user.openshift.io",
+        "project.openshift.io",
+        "oauth.openshift.io",
+        "security.openshift.io")
+    
+    apiGroupMatch := len(perm.ApiGroups) == 0 || intersects(apiGroups, rule.APIGroups)
     for _, verb := range rule.Verbs {
         for _, pVerb := range perm.Verbs {
             if verb == pVerb && apiGroupMatch {
@@ -167,11 +174,24 @@ func isSensitive(rule rbacv1.PolicyRule, perm config.PermissionRule) bool {
 
 func isException(subject rbacv1.Subject, namespace string, rule rbacv1.PolicyRule, cfg *config.Config) bool {
     for _, perm := range cfg.SensitivePermissions {
+        if subject.Kind == "Group" && contains(perm.Exceptions.Groups, subject.Name) {
+            return true
+        }
+        
+        if subject.Kind == "ServiceAccount" {
+            saName := subject.Name
+            systemSAName := fmt.Sprintf("system:serviceaccount:%s:%s", namespace, subject.Name)
+            if contains(perm.Exceptions.ServiceAccounts, saName) ||
+               contains(perm.Exceptions.ServiceAccounts, systemSAName) ||
+               contains(perm.Exceptions.SystemAccounts, systemSAName) {
+                return true
+            }
+        }
+
         if contains(perm.Exceptions.Users, subject.Name) ||
-            contains(perm.Exceptions.ServiceAccounts, subject.Name) ||
-            contains(perm.Exceptions.Namespaces, namespace) ||
-            intersects(perm.Exceptions.Resources, rule.Resources) ||
-            intersects(perm.Exceptions.Actions, rule.Verbs) {
+           contains(perm.Exceptions.Namespaces, namespace) ||
+           intersects(perm.Exceptions.Resources, rule.Resources) ||
+           intersects(perm.Exceptions.Actions, rule.Verbs) {
             return true
         }
     }

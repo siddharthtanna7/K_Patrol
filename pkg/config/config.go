@@ -17,7 +17,9 @@ type PermissionRule struct {
     ApiGroups   []string `yaml:"apiGroups"`
     Exceptions  struct {
         Users            []string `yaml:"users"`
+        Groups           []string `yaml:"groups"`
         ServiceAccounts  []string `yaml:"serviceAccounts"`
+        SystemAccounts   []string `yaml:"systemAccounts"`
         Namespaces       []string `yaml:"namespaces"`
         Resources        []string `yaml:"resources"`
         Actions          []string `yaml:"actions"`

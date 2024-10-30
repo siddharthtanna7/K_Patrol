@@ -37,3 +37,41 @@ sensitivePermissions:
     exceptions:
       serviceAccounts: ["kube-node-lease:default"]
 
+  - name: "OpenShift User Management"
+    resources: ["users", "groups", "identities"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows management of OpenShift users and groups"
+    apiGroups: ["user.openshift.io"]
+    exceptions:
+      users: ["system:admin"]
+      groups: ["system:cluster-admins"]
+      systemAccounts: ["system:serviceaccount:openshift-authentication:oauth-openshift"]
+
+  - name: "OpenShift Project Management"
+    resources: ["projects"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows management of OpenShift projects"
+    apiGroups: ["project.openshift.io"]
+    exceptions:
+      serviceAccounts: ["default:project-controller"]
+      systemAccounts: ["system:serviceaccount:openshift-infra:namespace-controller"]
+
+
+    resources: ["users", "groups", "identities"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows management of OpenShift users and groups"
+    apiGroups: ["user.openshift.io"]
+    exceptions:
+      users: ["system:admin"]
+      groups: ["system:cluster-admins"]
+      systemAccounts: ["system:serviceaccount:openshift-authentication:oauth-openshift"]
+
+  - name: "OpenShift Project Management"
+    resources: ["projects"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows management of OpenShift projects"
+    apiGroups: ["project.openshift.io"]
+    exceptions:
+      serviceAccounts: ["default:project-controller"]
+      systemAccounts: ["system:serviceaccount:openshift-infra:namespace-controller"]
+

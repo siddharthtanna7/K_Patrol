@@ -1,0 +1,138 @@
+sensitivePermissions:
+  # OpenShift Core Access
+  - name: "OpenShift User Management"
+    resources: ["users", "groups", "identities", "useridentitymappings"]
+    verbs: ["create", "delete", "update", "impersonate"]
+    impact: "Allows management and impersonation of OpenShift users and groups"
+    apiGroups: ["user.openshift.io"]
+    exceptions:
+      users: ["system:admin"]
+      groups: ["system:cluster-admins"]
+      systemAccounts: ["system:serviceaccount:openshift-authentication:oauth-openshift"]
+
+  - name: "OpenShift OAuth Management"
+    resources: ["oauthclients", "oauthaccesstokens", "oauthauthorizetokens"]
+    verbs: ["create", "delete", "update", "get", "list"]
+    impact: "Allows manipulation of OAuth configurations and tokens"
+    apiGroups: ["oauth.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-authentication-operator:authentication-operator"]
+
+  - name: "OpenShift Project Management"
+    resources: ["projects", "projectrequests"]
+    verbs: ["create", "delete", "update", "get", "list"]
+    impact: "Allows management of OpenShift projects/namespaces"
+    apiGroups: ["project.openshift.io"]
+    exceptions:
+      serviceAccounts: ["system:serviceaccount:openshift-infra:project-controller"]
+
+  - name: "Security Context Constraints"
+    resources: ["securitycontextconstraints"]
+    verbs: ["create", "delete", "update", "use"]
+    impact: "Allows modification of security policies and pod privileges"
+    apiGroups: ["security.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-infra:scc-controller"]
+
+  # OpenShift Infrastructure
+  - name: "OpenShift Infrastructure Management"
+    resources: ["nodes", "machines", "machineset", "machineconfigs"]
+    verbs: ["create", "delete", "update", "patch"]
+    impact: "Allows modification of cluster infrastructure"
+    apiGroups: ["config.openshift.io", "machine.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-machine-config-operator:machine-config-controller"]
+
+  - name: "OpenShift Operator Management"
+    resources: ["operators", "operatorhubs", "catalogsources", "subscriptions", "installplans"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows installation and modification of cluster operators"
+    apiGroups: ["operators.coreos.com", "operator.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-operator-lifecycle-manager:olm-operator"]
+
+  # Network Related
+  - name: "Multus Network Management"
+    resources: ["network-attachment-definitions", "nadtemplates"]
+    verbs: ["create", "delete", "update", "patch"]
+    impact: "Allows modification of additional network attachments"
+    apiGroups: ["k8s.cni.cncf.io", "multus.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-multus:multus"]
+
+  - name: "NMState Operator Access"
+    resources: ["nmstates", "nodenetworkconfigurationpolicies", "nodenetworkconfigurationenactments"]
+    verbs: ["create", "delete", "update", "patch"]
+    impact: "Allows modification of node network configurations"
+    apiGroups: ["nmstate.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-nmstate:nmstate-handler"]
+
+  # KubeVirt Related
+  - name: "KubeVirt VM Management"
+    resources: ["virtualmachines", "virtualmachineinstances", "virtualmachineinstancemigrations"]
+    verbs: ["create", "delete", "update", "patch", "start", "stop", "restart"]
+    impact: "Allows management of virtual machines"
+    apiGroups: ["kubevirt.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-cnv:kubevirt-operator"]
+
+  - name: "KubeVirt Storage Management"
+    resources: ["virtualmachinedisks", "virtualmachineimages", "virtualmachinesnapshots"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows management of VM storage resources"
+    apiGroups: ["cdi.kubevirt.io", "snapshot.kubevirt.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-cnv:cdi-operator"]
+
+  # Sensitive Data Access
+  - name: "Secrets and ConfigMaps"
+    resources: ["secrets", "configmaps"]
+    verbs: ["get", "list", "watch"]
+    impact: "Allows reading of sensitive data"
+    apiGroups: [""]
+    exceptions:
+      users: ["system:admin"]
+      systemAccounts: ["system:serviceaccount:openshift-monitoring:prometheus-k8s"]
+
+  - name: "Route and Ingress Management"
+    resources: ["routes", "ingresses"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows modification of external access points"
+    apiGroups: ["route.openshift.io", "networking.k8s.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-ingress-operator:ingress-operator"]
+
+  # Compliance and Audit
+  - name: "Audit Configuration"
+    resources: ["auditsinks", "auditconfigs"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows modification of audit logging configuration"
+    apiGroups: ["audit.k8s.io"]
+    exceptions:
+      users: ["system:admin"]
+
+  - name: "Compliance Operator Access"
+    resources: ["compliancesuites", "compliancescans", "compliancecheckresults"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows modification of compliance scans and results"
+    apiGroups: ["compliance.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-compliance:compliance-operator"]
+
+  # Platform Security
+  - name: "Certificate Management"
+    resources: ["certificates", "certificatesigningrequests"]
+    verbs: ["create", "delete", "update", "approve"]
+    impact: "Allows management of cluster certificates"
+    apiGroups: ["certificates.k8s.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-service-ca:service-ca"]
+
+  - name: "Authentication Configuration"
+    resources: ["authentications", "identityproviders", "oauth"]
+    verbs: ["create", "delete", "update"]
+    impact: "Allows modification of authentication methods"
+    apiGroups: ["config.openshift.io"]
+    exceptions:
+      systemAccounts: ["system:serviceaccount:openshift-authentication-operator:authentication-operator"]
